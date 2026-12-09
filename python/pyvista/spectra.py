@@ -2406,6 +2406,9 @@ def extract_col(pars) :
     y,x = np.mgrid[0:data.shape[0],0:data.shape[1]]
     pix=np.zeros(data.shape)
 
+    background = np.empty_like(data)
+    background_err = copy.copy(background)
+
     for i,model in enumerate(models) :
 
         # center of trace
@@ -2433,24 +2436,33 @@ def extract_col(pars) :
                        bitmask[ylo:yhi+1,:]*contrib.astype(int),axis=0) 
 
         # background
-        background = np.empty_like(data)
-        background[:] = np.nan
-        background_err = copy.copy(background)
         if len(back) > 0 :
-            dist = y - ymid
+            # get range of y pixels for this trace
+            ylo=ny
+            yhi=0
+            for bk in back :
+                ylo = int(np.floor(np.min([ylo,np.min(ymid+bk[0])])))
+                yhi = int(np.ceil(np.max([yhi,np.max(ymid+bk[1])])))
 
+            # get distance from trace for this slice
+            dist = y[ylo:yhi] - ymid
+
+            # load background and background_err for this slice
             nback=0
+            background[ylo:yhi,:] = np.nan
+            background_err[ylo:yhi,:] = np.nan
             for bk in back :
                 iy,ix = np.where( (dist>bk[0]) & (dist<bk[1]) )
-                background[iy,ix] = data[iy,ix]
-                background_err[iy,ix] = err[iy,ix]**2
+                background[ylo+iy,ix] = data[ylo+iy,ix]
+                background_err[ylo+iy,ix] = err[ylo+iy,ix]**2
                 nback+=np.abs(bk[1]-bk[0])
 
-            spec[i,:] -= np.nanmedian(background,axis=0)*2*rad
-            sig2[i,:] += np.nansum(background_err,axis=0)/nback*(2*rad)
-            background_spec[i,:] = np.nanmedian(background,axis=0)*2*rad
+            # use median to get background
+            background_spec[i,:] = np.nanmedian(background[ylo:yhi,:],axis=0)*2*rad
+            spec[i,:] -= background_spec[i,:]
+            sig2[i,:] += np.nansum(background_err[ylo:yhi,:],axis=0)/nback*(2*rad)
             # rough estimate of error in background
-            background_spec_err[i,:] = np.sqrt(np.nanmedian(background_err,axis=0)/nback)*2*rad
+            background_spec_err[i,:] = np.sqrt(np.nanmedian(background_err[ylo:yhi,:],axis=0)/nback)*2*rad
 
     return spec, np.sqrt(sig2), mask, background_spec, background_spec_err
 
