@@ -206,7 +206,6 @@ class Data(CCDData) :
             wcs_header = self.wcs.to_header(relax=wcs_relax)
             header.extend(wcs_header, useblanks=False, update=True)
 
-         
         if as_image_hdu:
             hdus = [fits.PrimaryHDU(header=header)]
             hdus.append(fits.ImageHDU(self.data,name=hdu_data))
@@ -449,12 +448,14 @@ def fits_data_reader(filename, hdu=0, unit=None, hdu_uncertainty='UNCERT',
                     # Add header values from the primary header that aren't
                     # present in the extension header.
                     comb_hdr.extend(hdr, unique=True)
-                    hdr = comb_hdr
+                    #hdr = comb_hdr
                     log.info(f"first HDU with data is extension {hdu}.")
                     break
+        else :
+            comb_hdr = hdr
 
-        if 'bunit' in hdr:
-            fits_unit_string = hdr['bunit']
+        if 'bunit' in comb_hdr:
+            fits_unit_string = comb_hdr['bunit']
             # patch to handle FITS files using ADU for the unit instead of the
             # standard version of 'adu'
             if fits_unit_string.strip().lower() == 'adu':
@@ -485,7 +486,7 @@ def fits_data_reader(filename, hdu=0, unit=None, hdu_uncertainty='UNCERT',
                          .format(unit, fits_unit_string))
 
         use_unit = unit or fits_unit_string
-        hdr, wcs = ccddata._generate_wcs_and_update_header(hdr)
+        comb_hdr, wcs = ccddata._generate_wcs_and_update_header(comb_hdr)
         data = Data(hdus[hdu].data, meta=hdr, unit=use_unit,
                     bitmask=bitmask, uncertainty=uncertainty, wave=wave, wcs=wcs,
                     response=response, sky=sky, skyerr=skyerr)
