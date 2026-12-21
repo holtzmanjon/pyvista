@@ -40,11 +40,11 @@ class BitMask():
         """
         if type(name) is str :
             name = [name]
-        bitval = np.int64(0)
+        bitval = np.uint32(0)
         for n in name :
             try:
                 j=self.name.index(n.strip())
-                bitval|=np.int64(2**j)
+                bitval|=np.uint32(2**j)
             except :
                 print('WARNING: undefined name: ',n)
         return bitval
@@ -54,10 +54,10 @@ class BitMask():
         """
         Return bitmask value of all bits that indicate BAD in input bitmask
         """
-        val=np.int64(0)
+        val=np.uint32(0)
         for i,level in enumerate(self.level) :
             if level == 1 :
-                try: val=val | np.int64(2**i)
+                try: val=val | np.uint32(2**i)
                 except: pdb.set_trace()
         return val
 
@@ -65,10 +65,10 @@ class BitMask():
         """
         Return bitmask value of all bits that indicate BAD in input bitmask
         """
-        val=np.int64(0)
+        val=np.uint32(0)
         for i,level in enumerate(self.level) :
             if level == 2 :
-                val=val | np.int64(2**i)
+                val=val | np.uint32(2**i)
         return val
 
     def print(self,fmt='txt',fp=sys.stdout) :

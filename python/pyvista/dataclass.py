@@ -409,7 +409,7 @@ def fits_data_reader(filename, hdu=0, unit=None, hdu_uncertainty='UNCERT',
 
         if hdu_bitmask is not None and hdu_bitmask in hdus:
             # Mask is saved as uint 
-            bitmask = hdus[hdu_bitmask].data.astype(np.uintc)
+            bitmask = hdus[hdu_bitmask].data.astype(np.uint32)
         else:
             bitmask = None
 

@@ -613,7 +613,7 @@ class Reducer() :
             # Add mask
             pixmask = bitmask.PixelBitMask()
             if self.bitmask is not None : im.bitmask = self.bitmask
-            else : im.bitmask = np.zeros(im.data.shape,dtype=np.short)
+            else : im.bitmask = np.zeros(im.data.shape,dtype=np.uint32)
             if self.badpix is not None :
                 for badpix in self.badpix[idet] :
                     badpix.setval(im.bitmask,pixmask.getval('BADPIX'))
@@ -743,7 +743,7 @@ class Reducer() :
                 outboxes = outbox
             if im.bitmask is None :
                 print('adding a bitmask...')
-                im.add_bitmask(np.zeros(im.data.shape,dtype=np.uintc))
+                im.add_bitmask(np.zeros(im.data.shape,dtype=np.uint32))
             pixmask=bitmask.PixelBitMask()
             for box in boxes :
                 box.setbit(im.bitmask,pixmask.getval('INACTIVE_PIXEL'))
@@ -754,7 +754,7 @@ class Reducer() :
                     xmax = np.max([xmax,outbox.xmax])
                     ymax = np.max([ymax,outbox.ymax])
                 z=np.zeros([ymax+1,xmax+1]) 
-                out = Data(data=z,uncertainty=z,bitmask=z.astype(np.uintc),
+                out = Data(data=z,uncertainty=z,bitmask=z.astype(np.uint32),
                            unit=u.dimensionless_unscaled,header=im.header)
                 for box,outbox in zip(boxes,outboxes) :
                     out.data[outbox.ymin:outbox.ymax+1,outbox.xmin:outbox.xmax+1] =  \
@@ -1085,7 +1085,8 @@ class Reducer() :
                 display.tv(outim,min=min,max=max)
                 display.tv(im.subtract(outim),min=min,max=max)
                 getinput("  See CRs and CR-zapped image and original using - key",display)
-            crpix = np.where(~np.isclose(im.data-outim.data,0.))
+            
+            crpix = np.where(~np.isclose(im.data,outim.data))
             pixmask = bitmask.PixelBitMask()
             outim.bitmask[crpix] |= pixmask.getval('CRPIX')
           out.append(outim)

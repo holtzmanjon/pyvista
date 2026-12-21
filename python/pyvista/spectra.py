@@ -1539,7 +1539,7 @@ class Trace() :
             hd = copy.deepcopy(im)
 
         if hd.bitmask is None :
-            hd.add_bitmask(np.zeros_like(hd.data,dtype=np.uintc))
+            hd.add_bitmask(np.zeros_like(hd.data,dtype=np.uint32))
 
         if fit and (self.sigmodel is None or len(self.sigmodel) == 0) :
             raise ValueError('must have a sigmodel to use fit extraction.'+
@@ -1560,13 +1560,13 @@ class Trace() :
         if nout is not None :
             spec = np.zeros([nout,hd.data.shape[1]])
             sig = np.zeros([nout,hd.data.shape[1]])
-            bitmask = np.zeros([nout,hd.data.shape[1]],dtype=np.uintc)
+            bitmask = np.zeros([nout,hd.data.shape[1]],dtype=np.uint32)
             background_spec = np.zeros([nout,hd.data.shape[1]])
             background_spec_err = np.zeros([nout,hd.data.shape[1]])
         else :
             spec = np.zeros([len(self.model),hd.data.shape[1]])
             sig = np.zeros([len(self.model),hd.data.shape[1]])
-            bitmask = np.zeros([len(self.model),hd.data.shape[1]],dtype=np.uintc)
+            bitmask = np.zeros([len(self.model),hd.data.shape[1]],dtype=np.uint32)
             background_spec = np.zeros([len(self.model),hd.data.shape[1]])
             background_spec_err = np.zeros([len(self.model),hd.data.shape[1]])
 
@@ -1693,7 +1693,7 @@ class Trace() :
             noutrows=len(range(rows[0]+buffer,rows[1]-buffer))
             spec=np.zeros([noutrows,ncols])
             sig=np.zeros([noutrows,ncols])
-            bitmask=np.zeros([noutrows,ncols],dtype=np.uintc)
+            bitmask=np.zeros([noutrows,ncols],dtype=np.uint32)
             cr=model(np.arange(ncols))
             cr-=cr[self.sc0]
             if plot is not None :
