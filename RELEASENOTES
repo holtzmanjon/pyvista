@@ -4,21 +4,43 @@ version   change version in pyprooject.toml and python/pyvista/__init__.py
 
 data/SONG  add scat_smooth
 
+bitmask.py change all instances of bitmask to np.uint32
+
+dataclass.py  change mask to uint32
+           don't add cards from first hdu with data
+
 image.py   fix xcorr2d() for origin
            add maxcol= for seq()
            modify skimage transformation routines to avoid deprecated usage
              require scikit-learn >= 0.26.0
+           add smooth= keyword for transform()
+           return extra quantities from transform()
 
 imred.py   add scat_smooth
            allow for DATE if can't find DATE-OBS in movie()
            modify scatter() significantly to improve
            in noise(), scale IQR to match stdev, improve plots
+           change bitmask to use uint32
+           in crrej() change isclose to compare values rather than difference with 0
 
 spectra.py  include fwhm, rms and dateobs to save for WaveCal
            in identify, add gwfwhm=
            only plot gd data
            modify plot.fig -> plot in getinput calls
            modify getinput() to work with both pyvista display and plot window
+           bitmask to uint32
+           modify extract_col to significantly speed up background
+
+stars.py   add array index for aptab
+
+tv.py      fix handling of colorbar to avoid continually creating them, 
+           leading to overflow errors after many displays
+
+boss.py    change planfile input (?)
+           allow to specify outdir
+           add smooth=5 for transform
+
+arces.py  remove pyvista import
      
 0.4.3    November 2025
 
